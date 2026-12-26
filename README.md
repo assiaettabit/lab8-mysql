@@ -144,3 +144,21 @@ EXPLAIN SELECT * FROM orders WHERE customer_id = 1;
 Résultat : `type = ref` et `key = customer_id`. MySQL utilise l'index créé automatiquement pour la clé étrangère.
 
 ![EXPLAIN](lab8_etape8_explain.png)
+
+
+## Étape 9 : Création et types d'index
+
+```sql
+SHOW INDEX FROM orders;
+CREATE INDEX idx_orders_customer_id ON orders(customer_id);
+EXPLAIN SELECT * FROM orders WHERE customer_id = 1;
+EXPLAIN SELECT * FROM orders FORCE INDEX (idx_orders_customer_id) WHERE customer_id = 1;
+CREATE INDEX idx_orders_customer_status ON orders(customer_id, status);
+SHOW INDEX FROM orders;
+```
+
+Résultat : `type = ref` et `rows = 1`. MySQL choisit l'index `customer_id`, créé automatiquement par la clé étrangère. Avec `FORCE INDEX`, il utilise `idx_orders_customer_id`.
+
+Remarque : `idx_orders_customer_id` fait doublon avec l'index existant, d'où le warning. L'index composite `idx_orders_customer_status` sert aux requêtes filtrant sur `customer_id` et `status`.
+
+![Index](lab8_etape9_index.png)
