@@ -186,3 +186,6 @@ Remarque : le tri porte sur `SUM(total)`, calculé après le regroupement, donc 
 
 
 <img width="1355" height="183" alt="image" src="https://github.com/user-attachments/assets/e0ed56fd-b631-4459-9b8e-154b608dd565" />
+
+
+<img width="1355" height="183" alt="image" src="https://github.com/user-attachments/assets/dedc97ba-1366-4efa-81f7-07a05389d4a0" />
