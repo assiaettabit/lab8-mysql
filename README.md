@@ -35,3 +35,18 @@ mysqldump --version
 | Différentielle | Changements depuis la dernière sauvegarde complète | Restauration plus simple que l'incrémentale | Prend plus d'espace avec le temps |
 
 Dans ce lab, on utilise la sauvegarde logique avec `mysqldump`.
+
+
+## Étape 3 : Préparation de l'environnement de test
+
+Le script `setup_test_db.sql` crée la base `shop_db` avec les tables `customers` et `orders`, puis insère des données de test.
+
+```sql
+USE shop_db;
+SELECT COUNT(*) FROM customers;
+SELECT COUNT(*) FROM orders;
+```
+
+Résultat : 3 clients et 3 commandes.
+
+![Vérification des données](lab8_etape3_count.png)
