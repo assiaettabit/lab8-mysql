@@ -183,3 +183,6 @@ Résultat après l'index : MySQL utilise `idx_orders_status_customer` comme inde
 Remarque : le tri porte sur `SUM(total)`, calculé après le regroupement, donc cet index ne peut pas éviter ce tri.
 
 ![EXPLAIN](lab8_etape10_explain.png)
+
+
+<img width="1355" height="183" alt="image" src="https://github.com/user-attachments/assets/e0ed56fd-b631-4459-9b8e-154b608dd565" />
