@@ -126,3 +126,21 @@ Deux sauvegardes `.zip` ont été créées dans le dossier `backups` : une par l
 Sécurité : le mot de passe n'est pas écrit dans le script (`--login-path=backup`).
 
 ![Planification](lab8_etape7_planification.png)
+
+
+## Étape 8 : Introduction à l'optimisation (EXPLAIN)
+
+`EXPLAIN` affiche le plan d'exécution prévu par MySQL.
+
+```sql
+EXPLAIN SELECT * FROM orders WHERE customer_id = 1;
+```
+
+- `type` : type d'accès à la table (`ALL` = parcours complet, à éviter).
+- `key` : index utilisé (`NULL` = aucun).
+- `rows` : nombre estimé de lignes examinées.
+- `Extra` : informations supplémentaires.
+
+Résultat : `type = ref` et `key = customer_id`. MySQL utilise l'index créé automatiquement pour la clé étrangère.
+
+![EXPLAIN](lab8_etape8_explain.png)
