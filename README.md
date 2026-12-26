@@ -50,3 +50,17 @@ SELECT COUNT(*) FROM orders;
 Résultat : 3 clients et 3 commandes.
 
 ![Vérification des données](lab8_etape3_count.png)
+
+## Étape 4 : Sauvegarde complète avec mysqldump
+
+```
+mysqldump -u root -p --single-transaction --routines --triggers --add-drop-table shop_db > backup_shop_db.sql
+```
+
+- `--single-transaction` : sauvegarde cohérente sans bloquer les écritures (InnoDB).
+- `--routines` et `--triggers` : incluent les procédures, fonctions et triggers.
+- `--add-drop-table` : ajoute `DROP TABLE IF EXISTS` avant chaque table.
+
+![Sauvegarde](lab8_etape4_backup.png)
+
+Résultat : le fichier `backup_shop_db.sql` (3 435 octets) contient la structure et les données des tables `customers` et `orders`.
