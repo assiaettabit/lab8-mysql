@@ -189,3 +189,25 @@ Remarque : le tri porte sur `SUM(total)`, calculé après le regroupement, donc 
 
 
 <img width="1355" height="183" alt="image" src="https://github.com/user-attachments/assets/dedc97ba-1366-4efa-81f7-07a05389d4a0" />
+
+
+
+## Étape 12 : Optimisation du schéma et normalisation
+
+- **1FN** : chaque colonne contient des valeurs atomiques.
+- **2FN** : 1FN, et pas de dépendance partielle à la clé primaire.
+- **3FN** : 2FN, et pas de dépendance transitive.
+
+### Dénormalisation contrôlée
+
+```sql
+ALTER TABLE orders ADD COLUMN customer_name VARCHAR(100);
+UPDATE orders o JOIN customers c ON o.customer_id = c.id SET o.customer_name = c.name;
+SELECT id, customer_id, customer_name, total, status FROM orders;
+```
+
+Le nom du client est copié dans `orders` pour éviter un `JOIN`. En contrepartie, les données sont redondantes : si un nom change dans `customers`, il faut aussi mettre à jour `orders`.
+
+Choisir aussi le plus petit type adapté (par exemple `TINYINT` au lieu de `INT` pour des valeurs entre -128 et 127).
+
+![Dénormalisation](lab8_etape12_schema.png)
