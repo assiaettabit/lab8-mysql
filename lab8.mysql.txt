@@ -1,0 +1,77 @@
+=== LAB 8 : Sauvegarde et performance MySQL ===
+
+--- Etape 1 : prerequis (cmd) ---
+cd "C:\Program Files\MySQL\MySQL Server 8.0\bin"
+mysql -u root -p
+SHOW GRANTS;
+exit
+mysqldump --version
+
+--- Etape 2 : types de sauvegarde (theorie) ---
+
+--- Etape 3 : base de test ---
+mkdir %USERPROFILE%\lab8
+cd %USERPROFILE%\lab8
+notepad setup_test_db.sql
+set PATH=%PATH%;C:\Program Files\MySQL\MySQL Server 8.0\bin
+mysql -u root -p < setup_test_db.sql
+mysql -u root -p shop_db -e "SELECT COUNT(*) FROM customers; SELECT COUNT(*) FROM orders;"
+
+--- Etape 4 : sauvegarde complete ---
+mysqldump -u root -p --single-transaction --routines --triggers --add-drop-table shop_db > backup_shop_db.sql
+
+--- Etape 5 : options avancees ---
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS analytics_db; CREATE TABLE IF NOT EXISTS shop_db.temp_logs (id INT PRIMARY KEY);"
+mysqldump -u root -p shop_db customers > backup_customers_only.sql
+mysqldump -u root -p --databases shop_db analytics_db > backup_multiple_dbs.sql
+mysqldump -u root -p --ignore-table=shop_db.temp_logs shop_db > backup_no_logs.sql
+powershell -command "Compress-Archive -Path backup_shop_db.sql -DestinationPath backup_shop_db.zip -Force"
+mysqldump -u root -p shop_db > backup_shop_db_20261226_1620.sql
+dir backup*
+
+--- Etape 6 : restauration ---
+mysql -u root -p -e "DROP DATABASE IF EXISTS shop_db; CREATE DATABASE shop_db;"
+mysql -u root -p shop_db < backup_shop_db.sql
+mysql -u root -p -e "USE shop_db; SELECT COUNT(*) FROM customers; SELECT * FROM orders LIMIT 5;"
+
+--- Etape 7 : automatisation ---
+mysql_config_editor set --login-path=backup --user=root --password
+notepad backup_mysql.bat
+schtasks /create /tn "BackupShopDB" /tr "cmd /c C:\Users\poste\lab8\backup_mysql.bat >> C:\Users\poste\lab8\mysql_backup.log 2>&1" /sc daily /st 02:00 /f
+powershell -NoProfile -Command "Set-ScheduledTask -TaskName 'BackupShopDB' -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries)"
+schtasks /run /tn "BackupShopDB"
+type mysql_backup.log
+dir backups
+
+--- Etape 8 : EXPLAIN (mysql) ---
+USE shop_db;
+EXPLAIN SELECT * FROM orders WHERE customer_id = 1;
+
+--- Etape 9 : index ---
+SHOW INDEX FROM orders;
+CREATE INDEX idx_orders_customer_id ON orders(customer_id);
+EXPLAIN SELECT * FROM orders FORCE INDEX (idx_orders_customer_id) WHERE customer_id = 1;
+CREATE INDEX idx_orders_customer_status ON orders(customer_id, status);
+
+--- Etape 10 : ORDER BY et GROUP BY ---
+CREATE INDEX idx_orders_status_customer ON orders(status, customer_id, total);
+EXPLAIN SELECT customer_id, SUM(total) AS total_spent FROM orders WHERE status = 'delivered' GROUP BY customer_id ORDER BY total_spent DESC;
+
+--- Etape 11 : Slow Query Log ---
+SET GLOBAL slow_query_log = 'ON';
+SET GLOBAL long_query_time = 1;
+SET GLOBAL slow_query_log_file = 'slow.log';
+SET GLOBAL log_output = 'FILE,TABLE';
+SET SESSION long_query_time = 0;
+SELECT * FROM orders WHERE total > 100 ORDER BY order_date DESC;
+CREATE INDEX idx_orders_total_date ON orders(total, order_date);
+SELECT * FROM orders WHERE total > 100 ORDER BY order_date DESC;
+SET SESSION long_query_time = 1;
+SELECT query_time, rows_sent, rows_examined, CONVERT(sql_text USING utf8mb4) AS requete FROM mysql.slow_log WHERE CONVERT(sql_text USING utf8mb4) LIKE '%total > 100%';
+
+--- Etape 12 : denormalisation ---
+ALTER TABLE orders ADD COLUMN customer_name VARCHAR(100);
+UPDATE orders o JOIN customers c ON o.customer_id = c.id SET o.customer_name = c.name;
+SELECT id, customer_id, customer_name, total, status FROM orders;
+
+--- Etape 13 : conclusion ---
