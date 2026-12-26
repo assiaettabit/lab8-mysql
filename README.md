@@ -211,3 +211,11 @@ Le nom du client est copié dans `orders` pour éviter un `JOIN`. En contreparti
 Choisir aussi le plus petit type adapté (par exemple `TINYINT` au lieu de `INT` pour des valeurs entre -128 et 127).
 
 ![Dénormalisation](lab8_etape12_schema.png)
+
+
+## Étape 13 : Résumé et conclusion
+
+- **Sauvegarde et restauration** : sauvegardes avec `mysqldump`, restauration testée, automatisation avec le Planificateur de tâches (à la place de `cron`).
+- **Performance** : analyse avec `EXPLAIN`, index simples, composites et couvrants, Slow Query Log.
+
+La sauvegarde incrémentale (avec les Binary Logs) a été vue en théorie, sans être pratiquée dans ce lab.
