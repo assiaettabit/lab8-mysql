@@ -24,3 +24,14 @@ mysqldump --version
 ![Connexion à MySQL](lab8_etape1_connexion.png)
 
 ![Droits de root](lab8_etape1_grants.png)
+
+## Étape 2 : Les types de sauvegarde
+
+| Type | Principe | Avantage | Inconvénient |
+|---|---|---|---|
+| Logique (`mysqldump`) | Exporte les données en scripts SQL | Portable et lisible | Lente pour les très grandes bases |
+| Physique (Percona XtraBackup) | Copie les fichiers de données | Très rapide | Moins portable |
+| Incrémentale | Changements depuis la dernière sauvegarde | Rapide, peu d'espace | Restauration plus complexe |
+| Différentielle | Changements depuis la dernière sauvegarde complète | Restauration plus simple que l'incrémentale | Prend plus d'espace avec le temps |
+
+Dans ce lab, on utilise la sauvegarde logique avec `mysqldump`.
