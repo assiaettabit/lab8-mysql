@@ -64,3 +64,18 @@ mysqldump -u root -p --single-transaction --routines --triggers --add-drop-table
 ![Sauvegarde](lab8_etape4_backup.png)
 
 Résultat : le fichier `backup_shop_db.sql` (3 435 octets) contient la structure et les données des tables `customers` et `orders`.
+
+
+## Étape 5 : Tables spécifiques et options avancées
+
+```
+mysqldump -u root -p shop_db customers > backup_customers_only.sql
+mysqldump -u root -p --databases shop_db analytics_db > backup_multiple_dbs.sql
+mysqldump -u root -p --ignore-table=shop_db.temp_logs shop_db > backup_no_logs.sql
+powershell -command "Compress-Archive -Path backup_shop_db.sql -DestinationPath backup_shop_db.zip -Force"
+mysqldump -u root -p shop_db > backup_shop_db_20261226_1620.sql
+```
+
+Sous Windows, la compression est faite avec `Compress-Archive` à la place de `gzip`.
+
+![Sauvegardes](lab8_etape5_backups.png)
