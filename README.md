@@ -79,3 +79,16 @@ mysqldump -u root -p shop_db > backup_shop_db_20261226_1620.sql
 Sous Windows, la compression est faite avec `Compress-Archive` à la place de `gzip`.
 
 ![Sauvegardes](lab8_etape5_backups.png)
+
+
+## Étape 6 : Restauration
+
+```
+mysql -u root -p -e "DROP DATABASE IF EXISTS shop_db; CREATE DATABASE shop_db;"
+mysql -u root -p shop_db < backup_shop_db.sql
+mysql -u root -p -e "USE shop_db; SELECT COUNT(*) FROM customers; SELECT * FROM orders LIMIT 5;"
+```
+
+Remarques : `RENAME DATABASE` n'existe pas dans MySQL 8. La sauvegarde ayant été faite sans `--databases`, il faut créer la base et la préciser lors de la restauration.
+
+![Restauration](lab8_etape6_restauration.png)
