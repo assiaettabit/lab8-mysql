@@ -92,3 +92,37 @@ mysql -u root -p -e "USE shop_db; SELECT COUNT(*) FROM customers; SELECT * FROM 
 Remarques : `RENAME DATABASE` n'existe pas dans MySQL 8. La sauvegarde ayant été faite sans `--databases`, il faut créer la base et la préciser lors de la restauration.
 
 ![Restauration](lab8_etape6_restauration.png)
+
+
+## Étape 7 : Automatisation des sauvegardes
+
+Sous Windows, Cron est remplacé par le Planificateur de tâches. Le script `backup_mysql.bat` crée une sauvegarde compressée (`.zip`) de `shop_db` et supprime les anciennes sauvegardes (environ 7 jours).
+
+### Enregistrement du mot de passe
+
+```
+mysql_config_editor set --login-path=backup --user=root --password
+```
+
+### Planification tous les jours à 2h
+
+```
+schtasks /create /tn "BackupShopDB" /tr "cmd /c C:\Users\poste\lab8\backup_mysql.bat >> C:\Users\poste\lab8\mysql_backup.log 2>&1" /sc daily /st 02:00 /f
+powershell -NoProfile -Command "Set-ScheduledTask -TaskName 'BackupShopDB' -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries)"
+schtasks /run /tn "BackupShopDB"
+```
+
+### Vérification
+
+```
+type mysql_backup.log
+dir backups
+```
+
+### Résultat
+
+Deux sauvegardes `.zip` ont été créées dans le dossier `backups` : une par le script lancé manuellement, une par la tâche planifiée. La tâche est autorisée à s'exécuter sur batterie.
+
+Sécurité : le mot de passe n'est pas écrit dans le script (`--login-path=backup`).
+
+![Planification](lab8_etape7_planification.png)
