@@ -162,3 +162,24 @@ Résultat : `type = ref` et `rows = 1`. MySQL choisit l'index `customer_id`, cr�
 Remarque : `idx_orders_customer_id` fait doublon avec l'index existant, d'où le warning. L'index composite `idx_orders_customer_status` sert aux requêtes filtrant sur `customer_id` et `status`.
 
 ![Index](lab8_etape9_index.png)
+
+
+## Étape 10 : Optimisation avec ORDER BY et GROUP BY
+
+```sql
+CREATE INDEX idx_orders_status_customer ON orders(status, customer_id, total);
+
+EXPLAIN SELECT customer_id, SUM(total) AS total_spent
+FROM orders
+WHERE status = 'delivered'
+GROUP BY customer_id
+ORDER BY total_spent DESC;
+```
+
+`EXPLAIN FORMAT=JSON` donne les détails du plan et les coûts estimés.
+
+Résultat après l'index : MySQL utilise `idx_orders_status_customer` comme index couvrant (`using_index: true`), avec 1 ligne examinée et un coût de 0.35.
+
+Remarque : le tri porte sur `SUM(total)`, calculé après le regroupement, donc cet index ne peut pas éviter ce tri.
+
+![EXPLAIN](lab8_etape10_explain.png)
